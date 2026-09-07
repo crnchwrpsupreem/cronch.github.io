@@ -4,6 +4,8 @@ Personal site: https://crnchwrpsupreem.github.io/
 
 ## Make something → push → project page
 
+Choose a starter: [Hardware / KiCad](https://github.com/crnchwrpsupreem/kicad-project-template/generate) or [Software](https://github.com/crnchwrpsupreem/software-project-template/generate). These are GitHub repository templates; choose **Use this template → Create a new repository**, use only the default branch, and make the project public when you want it on the site. Software repositories need no publishing workflow for their listing; running apps still need their own hosting and build setup.
+
 For a new hardware project, [use the KiCad project template](https://github.com/crnchwrpsupreem/kicad-project-template/generate), save your KiCad project into that repository, and push. Public projects appear on the site automatically. The optional GitHub repository description supplies the page's short description; leave it empty to omit the text. No captions, release tags, or revision fields are required.
 
 Every push builds manufacturing files and previews. Default-branch pushes update the public site's downloads and views after the build finishes (GitHub's asset cache can add a few minutes). Other branches produce downloadable Actions artifacts without replacing the public page. No orders are submitted.

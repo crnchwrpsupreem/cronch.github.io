@@ -40,8 +40,8 @@ async function decorateCard(card) {
   const repo = card.dataset.repository;
   card.dataset.kind = HARDWARE.has(repo) ? 'hardware' : 'software';
   try {
-    const m = await manifestFor(repo); const board = m.boards[0]; if (!board) return;
-    card.dataset.kind = 'hardware';
+    const m = await manifestFor(repo); card.dataset.kind = 'hardware';
+    const board = m.boards[0]; if (!board) return;
     const url = assetURL(repo, m, board.images?.board || board.images?.top); if (!url) return;
     if (card.querySelector('.card-art img')) return;
     const img = image(url, `${title(repo)} board`);
