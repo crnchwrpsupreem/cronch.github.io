@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+from web_model import opaque_board_surfaces
 
 SKIP = {'.git', '.github', 'production', 'production_files', 'node_modules', 'vendor', '_site'}
 
@@ -95,9 +96,11 @@ def export_board(board, root, output, toolkit):
             command=[cli,'pcb','export','svg','--output',file,'--layers',layers,'--page-size-mode','2','--exclude-drawing-sheet',board]
             run(command); images[name]=file.name
     model = None
-    file=target/'board.glb'
+    file=target/'board-view.glb'
     if run([cli,'pcb','export','glb','--output',file,'--subst-models','--include-pads','--include-silkscreen','--include-soldermask',board],optional=True):
-        if file.is_file() and file.read_bytes()[:4] == b'glTF': model=file.name
+        if file.is_file() and file.read_bytes()[:4] == b'glTF':
+            opaque_board_surfaces(file)
+            model=file.name
     schematic = board.with_suffix('.kicad_sch')
     sheets=[]
     if schematic.exists():
