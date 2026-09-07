@@ -74,9 +74,11 @@ def export_board(board, root, output, toolkit):
             raise RuntimeError('Gerber archive is invalid or missing drill files')
     downloads = []
     for name, label in [('gerbers.zip','Gerbers + drills'), ('bom.csv','BOM'), ('positions.csv','Pick & place')]:
-        if (production/name).is_file():
-            shutil.copy2(production/name, target/name)
-            downloads.append({'label': label, 'file': name})
+        source = production / (name if name.endswith('.zip') else 'gerbers_' + name)
+        if not source.is_file():
+            raise RuntimeError(f'Fabrication Toolkit did not produce {source.name}')
+        shutil.copy2(source, target/name)
+        downloads.append({'label': label, 'file': name})
     with zipfile.ZipFile(target/'manufacturing.zip','w',zipfile.ZIP_DEFLATED) as z:
         for item in downloads: z.write(target/item['file'],item['file'])
     downloads.insert(0,{'label':'JLCPCB package','file':'manufacturing.zip'})
