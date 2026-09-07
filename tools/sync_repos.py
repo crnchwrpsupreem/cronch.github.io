@@ -1,98 +1,92 @@
+"""Generate project pages from public repositories during the site build."""
+import html
+import json
 import os
-import requests
+from pathlib import Path
 import re
-import pathlib
-import sys
-from datetime import datetime
+from urllib.request import Request, urlopen
 
-# read from env
-USER = os.environ.get("GH_USER")
-TOKEN = os.environ.get("GH_TOKEN")
-if not USER or not TOKEN:
-    print("GH_USER or GH_TOKEN missing")
-    sys.exit(1)
+MARKER = 'generated_from_github: true'
 
-USER_L = USER.lower()
-SITE_REPO = f"{USER_L}.github.io"  # skip the site repo
 
-# GitHub session
-session = requests.Session()
-session.headers.update({
-    "Authorization": f"token {TOKEN}",
-    "Accept": "application/vnd.github+json"
-})
-
-def get_repos():
+def fetch_repos(user, token=None):
+    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'project-site-builder'}
+    if token:
+        headers['Authorization'] = f'Bearer {token}'
     repos = []
     page = 1
     while True:
-        r = session.get(
-            "https://api.github.com/user/repos",
-            params={
-                "per_page": 100,
-                "page": page,
-                "affiliation": "owner"
-            }
-        )
-        r.raise_for_status()
-        data = r.json()
-        if not data:
-            break
+        # This endpoint only lists public repositories, even with authentication.
+        request = Request(f'https://api.github.com/users/{user}/repos?type=owner&per_page=100&page={page}', headers=headers)
+        with urlopen(request, timeout=30) as response:
+            data = json.load(response)
+        if not isinstance(data, list):
+            raise ValueError('Expected a repository list')
         repos.extend(data)
+        if len(data) < 100:
+            return repos
         page += 1
-    return repos
 
-def slugify(name: str) -> str:
-    name = name.lower()
-    name = re.sub(r"[^a-z0-9]+", "-", name).strip("-")
-    return name
 
-posts_dir = pathlib.Path("_posts")
-posts_dir.mkdir(exist_ok=True)
+def safe_text(value):
+    # Repository metadata is text, not HTML or a Liquid template.
+    return html.escape(value or '', quote=True).replace('{', '&#123;').replace('}', '&#125;')
 
-created = 0
-updated = 0
 
-for repo in get_repos():
-    name = repo["name"]
-    # skip the pages repo itself
-    if name.lower() == SITE_REPO:
-        continue
-
-    slug = slugify(name)
-
-    # use repo creation date as stable Jekyll date
-    created_at_raw = repo.get("created_at")
-    if created_at_raw:
-        created_date = created_at_raw[:10]  # YYYY-MM-DD
-    else:
-        created_date = datetime.utcnow().strftime("%Y-%m-%d")
-
-    post_path = posts_dir / f"{created_date}-{slug}.md"
-
-    desc = repo.get("description") or ""
-    html_url = repo["html_url"]
-    pushed_at = repo.get("pushed_at") or repo.get("updated_at") or ""
-
-    content = f"""---
-title: "{name}"
-date: {created_date}
-repo: {html_url}
+def generate(repos, user, root):
+    config = root / 'project-selection.json'
+    excluded = {n.lower() for n in json.loads(config.read_text()).get('exclude', [])} if config.exists() else set()
+    planned = {}
+    for repo in repos:
+        name = repo['name']
+        if (repo.get('private', True) or repo.get('archived') or repo.get('fork')
+                or repo.get('owner', {}).get('login', '').lower() != user.lower()
+                or name.lower() == f'{user.lower()}.github.io' or name.lower() in excluded):
+            continue
+        slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+        date = repo['created_at'][:10]
+        path = root / '_posts' / f'{date}-{slug}.md'
+        if path in planned:
+            raise ValueError(f'Project URL collision: {name}')
+        title = json.dumps(safe_text(name))
+        url = f'https://github.com/{user}/{name}'
+        content = f'''---
+{MARKER}
+title: {title}
+date: {date}
+repo: {url}
 layout: post
-last_github_update: {pushed_at}
+last_github_update: {json.dumps(repo.get('pushed_at') or '')}
 ---
 
-{desc}
-"""
+{safe_text(repo.get('description'))}
 
-    if post_path.exists():
-        old = post_path.read_text(encoding="utf-8")
-        # only update if GitHub says the repo changed
-        if pushed_at and pushed_at not in old:
-            post_path.write_text(content, encoding="utf-8")
-            updated += 1
-    else:
-        post_path.write_text(content, encoding="utf-8")
-        created += 1
+[View project files and README on GitHub]({url})
+'''
+        if path.exists():
+            parts = path.read_text().split('---', 2)
+            if len(parts) != 3 or MARKER not in parts[1]:
+                raise ValueError(f'Refusing to overwrite an authored page: {path}')
+        planned[path] = content
+    posts = root / '_posts'
+    posts.mkdir(exist_ok=True)
+    for path in posts.glob('*.md'):
+        parts = path.read_text().split('---', 2)
+        if len(parts) == 3 and MARKER in parts[1] and path not in planned:
+            path.unlink()
+    for path, content in planned.items():
+        path.write_text(content, encoding='utf-8')
+    return len(planned)
 
-print(f"created={created}, updated={updated}")
+
+def main():
+    user = os.environ.get('GH_USER', 'crnchwrpsupreem')
+    if not re.fullmatch(r'[A-Za-z0-9-]+', user):
+        raise ValueError('Invalid GitHub username')
+    repos = fetch_repos(user, os.environ.get('GH_TOKEN'))
+    count = generate(repos, user, Path(__file__).resolve().parents[1])
+    print(f'Generated {count} public project pages')
+
+
+if __name__ == '__main__':
+    main()
