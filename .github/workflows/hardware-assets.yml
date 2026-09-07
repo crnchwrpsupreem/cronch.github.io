@@ -1,0 +1,46 @@
+name: Generate hardware assets
+on:
+  workflow_call:
+    inputs:
+      tooling_ref:
+        type: string
+        default: main
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: project
+      - uses: actions/checkout@v4
+        with:
+          repository: crnchwrpsupreem/crnchwrpsupreem.github.io
+          ref: ${{ inputs.tooling_ref }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: bennymeg/Fabrication-Toolkit
+          ref: 642b069c28e1f12d357c625a8d16ab3d81230712
+          path: fabrication-toolkit
+          persist-credentials: false
+      - name: Install KiCad 10 and component models
+        run: |
+          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends kicad kicad-packages3d xvfb xauth
+          kicad-cli version
+      - name: Export project
+        run: xvfb-run -a python3 tooling/tools/hardware/export.py --project project --output generated --toolkit fabrication-toolkit
+      - name: Save downloadable build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardware-files
+          path: generated
+          retention-days: 14
+      - name: Publish public project assets
+        if: github.ref_name == github.event.repository.default_branch && !github.event.repository.private
+        run: python3 tooling/tools/hardware/publish.py project generated
