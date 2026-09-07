@@ -39,6 +39,15 @@ def prepare_models(board, root):
         value = match.group(1)
         # Historical standard-library variable names remain usable in old boards.
         value = re.sub(r'KICAD[5-9]_3DMODEL_DIR', 'KICAD10_3DMODEL_DIR', value)
+        value = os.path.expandvars(value).replace('${KIPRJMOD}', str(board.parent))
+        # Resolve legacy WRL references explicitly; KiCad 10 libraries use STEP.
+        candidate = Path(value)
+        if candidate.suffix.lower() == '.wrl':
+            for extension in ('.step', '.stp', '.STEP', '.STP'):
+                step = candidate.with_suffix(extension)
+                if step.is_file():
+                    value = str(step)
+                    break
         if value.startswith('/') and not Path(value).exists():
             candidates = [p for p in root.rglob(Path(value).name) if p.is_file() and not p.is_symlink()]
             if len(candidates) == 1:
@@ -51,8 +60,8 @@ def export_board(board, root, output, toolkit):
     relative = board.relative_to(root)
     target = output / 'boards' / slug(relative)
     target.mkdir(parents=True)
-    prepare_models(board, root)
     os.environ['KIPRJMOD'] = str(board.parent)
+    prepare_models(board, root)
     cli = os.environ.get('KICAD_CLI', 'kicad-cli')
     # The toolkit and the visual exports use the same refilled disposable board.
     run([cli, 'pcb', 'drc', '--refill-zones', '--save-board', '--format', 'json', '-o', target/'checks.json', board])
