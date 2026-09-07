@@ -1,5 +1,6 @@
 {
   "exclude": [
-    "ServoShield"
+    "ServoShield",
+    "Octopi_Relay_shield"
   ]
 }

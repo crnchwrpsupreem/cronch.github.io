@@ -1,6 +1,6 @@
 const OWNER = 'crnchwrpsupreem';
-const HARDWARE = new Set(['DCDC_Converter_EMC_DemoBoard', 'PCBCourse1', 'Octopi_Relay_shield', 'esp32_DevBoard', '8_Bit_CPU', '6502_Computer_V1.X']);
-const EXCLUDED = new Set(['servoshield', `${OWNER}.github.io`]);
+const HARDWARE = new Set(['DCDC_Converter_EMC_DemoBoard', 'PCBCourse1', 'esp32_DevBoard', '8_Bit_CPU', '6502_Computer_V1.X']);
+const EXCLUDED = new Set(['servoshield', 'octopi_relay_shield', `${OWNER}.github.io`]);
 if (typeof document !== 'undefined') {
   try { for (const name of JSON.parse(document.body.dataset.excluded || '[]')) EXCLUDED.add(name.toLowerCase()); } catch { /* Use built-in exclusions if metadata is unavailable. */ }
 }

@@ -1,1 +1,1 @@
-{"exclude": ["servoshield"]}
+{"exclude": ["octopi_relay_shield", "servoshield"]}

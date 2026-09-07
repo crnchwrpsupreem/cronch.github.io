@@ -6,7 +6,7 @@ repo: https://github.com/crnchwrpsupreem/DCDC_Converter_EMC_DemoBoard
 layout: project
 repository: "DCDC_Converter_EMC_DemoBoard"
 project_description: "A testing board to learn about filtering / EMC, using a common Cheap DC/DC regulator (TI LM2596S)"
-last_github_update: "2026-09-07T17:32:04Z"
+last_github_update: "2026-09-07T18:00:16Z"
 ---
 
 A testing board to learn about filtering / EMC, using a common Cheap DC/DC regulator (TI LM2596S)
