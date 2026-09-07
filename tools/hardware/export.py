@@ -111,7 +111,10 @@ def export_board(board, root, output, toolkit):
             opaque_board_surfaces(file)
             # Cached manifests from before the rendering fix use this filename.
             shutil.copy2(file, target/'board.glb')
-            model=file.name
+            data = file.read_bytes()
+            blob_sha = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+            model = f'board-{blob_sha[:12]}.glb'
+            shutil.copy2(file, target/model)
     schematic = board.with_suffix('.kicad_sch')
     sheets=[]
     if schematic.exists():
