@@ -21,7 +21,7 @@ class GeneratorTests(unittest.TestCase):
             root = Path(d)
             (root/'project-selection.json').write_text(json.dumps({'exclude': ['excluded']}))
             rows = [repo(), repo('maker.github.io'), repo('excluded')]
-            for field, val in [('private', True), ('archived', True), ('fork', True), ('owner', {'login':'someone-else'})]:
+            for field, val in [('private', True), ('archived', True), ('fork', True), ('is_template', True), ('owner', {'login':'someone-else'})]:
                 row = repo(field); row[field] = val; rows.append(row)
             self.assertEqual(sync.generate(rows, 'maker', root), 1)
             self.assertEqual(len(list((root/'_posts').glob('*.md'))), 1)

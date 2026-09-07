@@ -39,7 +39,7 @@ def generate(repos, user, root):
     planned = {}
     for repo in repos:
         name = repo['name']
-        if (repo.get('private', True) or repo.get('archived') or repo.get('fork')
+        if (repo.get('private', True) or repo.get('archived') or repo.get('fork') or repo.get('is_template')
                 or repo.get('owner', {}).get('login', '').lower() != user.lower()
                 or name.lower() == f'{user.lower()}.github.io' or name.lower() in excluded):
             continue
@@ -48,14 +48,16 @@ def generate(repos, user, root):
         path = root / '_posts' / f'{date}-{slug}.md'
         if path in planned:
             raise ValueError(f'Project URL collision: {name}')
-        title = json.dumps(safe_text(name))
+        title = json.dumps(safe_text(name.replace('_', ' ').replace('-', ' ')))
         url = f'https://github.com/{user}/{name}'
         content = f'''---
 {MARKER}
 title: {title}
 date: {date}
 repo: {url}
-layout: post
+layout: project
+repository: {json.dumps(name)}
+project_description: {json.dumps(safe_text(repo.get('description')))}
 last_github_update: {json.dumps(repo.get('pushed_at') or '')}
 ---
 
@@ -76,6 +78,9 @@ last_github_update: {json.dumps(repo.get('pushed_at') or '')}
             path.unlink()
     for path, content in planned.items():
         path.write_text(content, encoding='utf-8')
+    data = root / '_data'
+    data.mkdir(exist_ok=True)
+    (data / 'project_selection.json').write_text(json.dumps({'exclude': sorted(excluded)}))
     return len(planned)
 
 

@@ -1,0 +1,14 @@
+---
+layout: workshop
+---
+<article id="project" data-repository="{{ page.repository | escape }}">
+<a class="back-link" href="{{ '/' | relative_url }}">← All projects</a>
+<header class="project-heading"><p class="eyebrow">PROJECT</p><h1 id="project-title">{{ page.title | default: 'Project' }}</h1><p id="project-description"{% if page.project_description == nil or page.project_description == '' %} hidden{% endif %}>{{ page.project_description }}</p><a id="project-source" class="source-link" href="{{ page.repo | default: 'https://github.com/crnchwrpsupreem' }}">Source &amp; README on GitHub ↗</a></header>
+<p id="asset-status" class="muted" role="status"></p>
+<section id="hardware" hidden aria-label="Explore the board">
+<div class="viewer-toolbar"><div id="view-tabs" class="view-tabs" aria-label="View"></div><label id="board-label" hidden>Board <select id="board-select" aria-label="Choose board"></select></label></div>
+<div id="viewer" class="viewer"><div id="view-controls" class="view-controls"></div><div id="view-content" class="view-content"></div></div>
+<section class="files"><div><h2>Make it yourself.</h2><p>Manufacturing files, straight from the project.</p></div><div id="downloads" class="downloads"></div></section>
+</section>
+<noscript><p>Enable JavaScript to explore the board and download generated files. The source files and README are available on GitHub.</p></noscript>
+</article>

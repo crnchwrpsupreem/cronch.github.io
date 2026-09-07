@@ -1,40 +1,47 @@
 # Cronch — projects
 
-Personal project site hosted at https://crnchwrpsupreem.github.io/ using Jekyll and Chirpy.
+Personal site: https://crnchwrpsupreem.github.io/
 
-## Automatic project pages
+## Make something → push → project page
 
-The Build and Deploy workflow reads public, non-archived, non-fork repositories owned by `crnchwrpsupreem`, generates project pages, builds Jekyll, checks local links, and deploys the resulting site in one run. Private repositories are excluded, and no personal access token is required.
+For a new hardware project, [use the KiCad project template](https://github.com/crnchwrpsupreem/kicad-project-template/generate), save your KiCad project into that repository, and push. Public projects appear on the site automatically. The optional GitHub repository description supplies the page's short description; leave it empty to omit the text. No captions, release tags, or revision fields are required.
 
-Each generated page contains the repository description and a link to its files and README. Edit a repository's description to update its summary. Add screenshots, build notes, and instructions to that repository's README. Rich README/PCB-render imports are a future extension; they are not implemented here.
+Every push builds manufacturing files and previews. Default-branch pushes update the public site's downloads and views after the build finishes (GitHub's asset cache can add a few minutes). Other branches produce downloadable Actions artifacts without replacing the public page. No orders are submitted.
 
-To hide an otherwise public project, add its repository name to `exclude` in `project-selection.json`. Archiving or deleting a repository also removes its generated page on the next successful build. Generated posts are marked `generated_from_github: true`; write original articles in separate unmarked files so the generator leaves them alone.
+Each populated board gets:
 
-The workflow runs on site changes, manually, and daily at 06:17 UTC. GitHub disables scheduled workflows after 60 days of inactivity in a public repository, so a daily schedule alone is not a permanent unattended guarantee. After pushing project updates, publish immediately with:
+- A rotatable GLB model, with available footprint component models, plus front/back/angled renders.
+- Schematic sheets and a PDF, when the matching `.kicad_sch` file is present.
+- A JLCPCB package containing the Gerber/drill ZIP, BOM, and placement CSV, also available individually.
 
-```sh
-gh workflow run pages-deploy.yml --repo crnchwrpsupreem/crnchwrpsupreem.github.io
-```
+Multiple boards are detected automatically; empty board placeholders and KiCad backup folders are skipped. The README stays on GitHub. Private repositories, forks, archives, and templates are excluded from the site.
 
-A `repository_dispatch` event named `project-updated` is also supported for a future cross-repository GitHub App integration. That integration is not configured by this repository.
+## Project workflow
 
-## Local preview
+Existing hardware repositories call `.github/workflows/hardware-assets.yml` in this repository. New projects inherit the same caller from the template. The shared workflow installs KiCad 10 from its official stable Ubuntu PPA and uses a pinned Fabrication Toolkit commit. Standard 3D models are installed on the runner. Keep custom footprint models inside your project with project-relative paths so another computer can find them.
 
-Use Ruby 3.4.1 and Python 3. Dependencies are locked in `Gemfile.lock`.
+Exports run in a disposable copy. Your committed board is not rewritten by zone filling or model-path compatibility fixes. Existing Fabrication Toolkit options are honored where applicable. Outputs publish to the generated `project-assets` branch, which keeps the newest and previous snapshot rather than growing an unbounded history of binary exports. Do not put source work on that branch. Failed exports leave the previous successful publication in place.
+
+The website reads each public repository's manifest and downloads directly from GitHub. No cross-repository secret or personal access token is needed. The homepage refreshes its public repository list from GitHub; new repositories can open immediately at `/project/?repo=REPOSITORY_NAME`. A nightly Jekyll build also produces permanent `/posts/.../` pages and a fallback catalog. GitHub may disable scheduled jobs after inactivity, but existing project exports and the live catalog do not depend on that schedule.
+
+To hide a public project, add its name to `project-selection.json` and push the site. Generated posts are marked `generated_from_github: true`; authored posts are preserved.
+
+## Local preview and checks
+
+Use Ruby 3.4.1, Python 3, and Node.js. Dependencies are locked in `Gemfile.lock`.
 
 ```sh
 bundle install
 python3 -m unittest discover -s tests
+node --test tests/workshop.test.mjs
 python3 tools/sync_repos.py
+bundle exec jekyll build
+bundle exec htmlproofer _site --disable-external
 bundle exec jekyll serve
 ```
 
-Open http://127.0.0.1:4000. Never serve the repository source folder directly as the public website; publish `_site` after building.
+Serve `_site`, never the repository source. Pages Settings → Source must remain **GitHub Actions**.
 
-## GitHub Pages configuration
+## Dependencies
 
-Repository Settings → Pages → Source must be **GitHub Actions**. Branch publishing previously served the raw Jekyll index instead of the built website. The former separate sync workflow has been replaced: bot commits did not trigger the downstream deployment workflow.
-
-## License
-
-The site uses the MIT-licensed Chirpy starter and theme. See `LICENSE`.
+Jekyll and the MIT-licensed Chirpy theme remain the underlying site build. The project gallery and viewer use custom layouts. Interactive 3D uses the vendored Apache-2.0-licensed Google model-viewer 4.3.1; its license is in `assets/workshop/MODEL-VIEWER-LICENSE.txt`.

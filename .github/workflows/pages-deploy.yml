@@ -43,6 +43,9 @@ jobs:
       - name: Test project generator
         run: python3 -m unittest discover -s tests
 
+      - name: Test project asset URLs
+        run: node --test tests/workshop.test.mjs
+
       - name: Generate public project pages
         env:
           GH_USER: crnchwrpsupreem

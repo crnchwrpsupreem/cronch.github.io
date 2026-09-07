@@ -1,10 +1,12 @@
 ---
 generated_from_github: true
-title: "Octopi_Relay_shield"
+title: "Octopi Relay shield"
 date: 2025-10-20
 repo: https://github.com/crnchwrpsupreem/Octopi_Relay_shield
-layout: post
-last_github_update: "2025-11-02T00:09:44Z"
+layout: project
+repository: "Octopi_Relay_shield"
+project_description: "simple relay shield for controlling a 3D printers power supply via a relay, using an octoprint configured RaspPi device"
+last_github_update: "2026-09-07T17:36:18Z"
 ---
 
 simple relay shield for controlling a 3D printers power supply via a relay, using an octoprint configured RaspPi device

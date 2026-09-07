@@ -1,10 +1,12 @@
 ---
 generated_from_github: true
-title: "DCDC_Converter_EMC_DemoBoard"
+title: "DCDC Converter EMC DemoBoard"
 date: 2025-11-02
 repo: https://github.com/crnchwrpsupreem/DCDC_Converter_EMC_DemoBoard
-layout: post
-last_github_update: "2025-11-05T23:41:25Z"
+layout: project
+repository: "DCDC_Converter_EMC_DemoBoard"
+project_description: "A testing board to learn about filtering / EMC, using a common Cheap DC/DC regulator (TI LM2596S)"
+last_github_update: "2026-09-07T17:32:04Z"
 ---
 
 A testing board to learn about filtering / EMC, using a common Cheap DC/DC regulator (TI LM2596S)
