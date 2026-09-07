@@ -102,7 +102,7 @@ async function project() {
     const views = [...(board.model ? ['3D'] : []), ...(Object.keys(board.images || {}).length ? ['Board'] : []), ...(board.schematics?.length ? ['Schematic'] : [])];
     if (!views.includes(view)) view = views[0];
     const tabs = document.querySelector('#view-tabs');
-    function render() {
+    function render(retry = false) {
       const generation = ++renderId;
       tabs.replaceChildren(...views.map(v => press(v, () => { view = v; render(); }, v === view)));
       const content = document.querySelector('#view-content'); const controls = document.querySelector('#view-controls'); content.replaceChildren(); controls.replaceChildren(); content.classList.toggle('schematic', view === 'Schematic');
@@ -111,8 +111,8 @@ async function project() {
         const poster = url(board.images?.board || board.images?.top); const fallback = poster ? image(poster, `${board.name} 3D view`) : node('p','Loading 3D…','viewer-message'); content.append(fallback);
         loadModelViewer().then(() => {
           if (generation !== renderId) return;
-          const model = node('model-viewer'); model.setAttribute('src',url(board.model)); if (poster) model.setAttribute('poster',poster); model.setAttribute('alt',`${board.name}, rotatable 3D board with available component models`); model.setAttribute('camera-controls',''); model.setAttribute('touch-action','pan-y'); model.setAttribute('shadow-intensity','0.6'); model.setAttribute('exposure','1'); model.setAttribute('camera-orbit','35deg 50deg auto');
-          model.addEventListener('error', () => { if (generation === renderId) { content.replaceChildren(fallback); controls.replaceChildren(node('span','3D unavailable on this device.','muted')); } }); content.replaceChildren(model);
+          const model = node('model-viewer'); model.setAttribute('src',url(board.model) + (retry ? `?retry=${Date.now()}` : '')); if (poster) model.setAttribute('poster',poster); model.setAttribute('alt',`${board.name}, rotatable 3D board with available component models`); model.setAttribute('camera-controls',''); model.setAttribute('touch-action','pan-y'); model.setAttribute('shadow-intensity','0.6'); model.setAttribute('exposure','1'); model.setAttribute('camera-orbit','35deg 50deg auto');
+          model.addEventListener('error', () => { if (generation === renderId) { content.replaceChildren(fallback); controls.replaceChildren(node('span','The 3D model could not load.','muted'), press('Retry 3D', () => render(true))); } }); content.replaceChildren(model);
           controls.append(press('Reset view', () => { model.cameraOrbit = '35deg 50deg auto'; model.jumpCameraToGoal(); }));
         }).catch(() => { if (generation === renderId) controls.append(node('span','3D could not load.','muted')); });
       } else if (view === 'Board') {

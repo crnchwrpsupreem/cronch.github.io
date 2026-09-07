@@ -100,6 +100,8 @@ def export_board(board, root, output, toolkit):
     if run([cli,'pcb','export','glb','--output',file,'--subst-models','--include-pads','--include-silkscreen','--include-soldermask',board],optional=True):
         if file.is_file() and file.read_bytes()[:4] == b'glTF':
             opaque_board_surfaces(file)
+            # Cached manifests from before the rendering fix use this filename.
+            shutil.copy2(file, target/'board.glb')
             model=file.name
     schematic = board.with_suffix('.kicad_sch')
     sheets=[]

@@ -19,13 +19,13 @@ with tempfile.TemporaryDirectory() as directory:
         old=git('show','refs/remotes/origin/project-assets:project.json',check=False)
         if old.returncode==0:
             previous=json.loads(old.stdout).get('snapshot','')
-            if previous!=snapshot and len(previous)==40 and all(c in '0123456789abcdef' for c in previous):
+            if len(previous)==40 and all(c in '0123456789abcdef' for c in previous):
                 files=git('ls-tree','-r','--name-only','refs/remotes/origin/project-assets','--',previous).stdout.splitlines()
                 for name in files:
                     path=root/name;path.parent.mkdir(parents=True,exist_ok=True)
                     result=subprocess.run(['git','-C',str(project),'show','refs/remotes/origin/project-assets:'+name],capture_output=True,check=True)
                     path.write_bytes(result.stdout)
-    shutil.copytree(output,root/snapshot)
+    shutil.copytree(output,root/snapshot,dirs_exist_ok=True)
     (root/'project.json').write_text(json.dumps(manifest,indent=2)+'\n')
     (root/'.nojekyll').touch()
     git('read-tree','--empty',env=environment)
