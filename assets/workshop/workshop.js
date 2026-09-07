@@ -16,7 +16,7 @@ const sourceURL = name => `https://github.com/${OWNER}/${encodeURIComponent(name
 async function json(url) { const response = await fetch(url, {signal: AbortSignal.timeout(15000)}); if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }
 const manifests = new Map();
 function manifestFor(repo) {
-  if (!manifests.has(repo)) manifests.set(repo, json(`https://raw.githubusercontent.com/${OWNER}/${encodeURIComponent(repo)}/project-assets/project.json`).then(m => {
+  if (!manifests.has(repo)) manifests.set(repo, json(`https://raw.githubusercontent.com/${OWNER}/${encodeURIComponent(repo)}/project-assets/project.json?render=opaque-v1`).then(m => {
     if (!assetURL(repo, m, 'project.json') || !Array.isArray(m.boards)) throw new Error('Invalid project assets');
     return m;
   }));
