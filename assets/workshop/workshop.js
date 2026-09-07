@@ -59,11 +59,16 @@ async function home() {
   decorate();
   try {
     let repos = []; for (let page = 1; page <= 20; page++) { const batch = await json(`https://api.github.com/users/${OWNER}/repos?type=owner&per_page=100&page=${page}`); if (!Array.isArray(batch)) throw new Error('Invalid repository list'); repos.push(...batch); if (batch.length < 100) break; }
-    repos = repos.filter(visibleRepo).sort((a,b) => (b.pushed_at || '').localeCompare(a.pushed_at || ''));
+    repos = repos.filter(visibleRepo).sort((a,b) => (b.created_at || '').localeCompare(a.created_at || ''));
     const existing = new Map([...grid.children].map(c => [c.dataset.repository, c]));
     const cards = repos.map(repo => {
       let card = existing.get(repo.name);
       if (!card) { card = link('', `/project/?repo=${encodeURIComponent(repo.name)}`, 'project-card'); card.dataset.repository = repo.name; const art = node('div', '', 'card-art'); art.append(node('span', repo.name.slice(0,2).toUpperCase(), 'card-monogram')); const copy = node('div', '', 'card-copy'); copy.append(node('h3'), node('p')); card.append(art, copy); }
+      let date = card.querySelector('.project-date');
+      if (!date) { date = node('time', '', 'project-date'); card.querySelector('.card-copy').prepend(date); }
+      const created = new Date(repo.created_at);
+      date.hidden = Number.isNaN(created.getTime());
+      if (!date.hidden) { date.dateTime = repo.created_at; date.textContent = new Intl.DateTimeFormat('en', {month:'short', year:'numeric', timeZone:'UTC'}).format(created); }
       const h = card.querySelector('h3'); h.replaceChildren(document.createTextNode(title(repo.name)), node('span','↗'));
       let p = card.querySelector('.card-copy p'); if (!p) { p = node('p'); card.querySelector('.card-copy').append(p); } p.textContent = repo.description || ''; p.hidden = !repo.description;
       card.dataset.kind = HARDWARE.has(repo.name) ? 'hardware' : 'software'; return card;
