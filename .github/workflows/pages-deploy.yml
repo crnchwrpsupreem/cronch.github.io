@@ -29,7 +29,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Ruby 3.4.1 is available on this runner image.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
