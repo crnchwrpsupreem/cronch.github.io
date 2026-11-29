@@ -1,4 +1,4 @@
-"""Generate project pages from public repositories during the site build."""
+"""Generate project pages from explicitly selected public repositories."""
 import html
 import json
 import os
@@ -35,13 +35,16 @@ def safe_text(value):
 
 def generate(repos, user, root):
     config = root / 'project-selection.json'
-    excluded = {n.lower() for n in json.loads(config.read_text()).get('exclude', [])} if config.exists() else set()
+    selection = json.loads(config.read_text()) if config.exists() else {}
+    included = {n.lower() for n in selection.get('include', [])}
+    excluded = {n.lower() for n in selection.get('exclude', [])}
     planned = {}
     for repo in repos:
         name = repo['name']
         if (repo.get('private', True) or repo.get('archived') or repo.get('fork') or repo.get('is_template')
                 or repo.get('owner', {}).get('login', '').lower() != user.lower()
-                or name.lower() == f'{user.lower()}.github.io' or name.lower() in excluded):
+                or name.lower() == f'{user.lower()}.github.io' or name.lower() not in included
+                or name.lower() in excluded):
             continue
         slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
         date = repo['created_at'][:10]
@@ -80,7 +83,7 @@ last_github_update: {json.dumps(repo.get('pushed_at') or '')}
         path.write_text(content, encoding='utf-8')
     data = root / '_data'
     data.mkdir(exist_ok=True)
-    (data / 'project_selection.json').write_text(json.dumps({'exclude': sorted(excluded)}))
+    (data / 'project_selection.json').write_text(json.dumps({'include': sorted(included - excluded)}) + '\n')
     return len(planned)
 
 

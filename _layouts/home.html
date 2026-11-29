@@ -1,8 +1,8 @@
 ---
 layout: workshop
 ---
-<section class="intro"><p class="eyebrow">HARDWARE / SOFTWARE / THINGS I'M MAKING</p><h1>A place for<br>the things I build<span class="accent">.</span></h1><p>Boards, circuits, and a little code. Open a project and take a look around.</p></section>
-<section aria-label="Projects"><div class="collection-heading"><h2>Projects</h2><div class="filters" aria-label="Filter projects"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="hardware" aria-pressed="false">Hardware</button><button type="button" data-filter="software" aria-pressed="false">Software</button></div></div>
-<div id="project-grid" class="project-grid">{% assign projects = site.posts | sort: 'date' | reverse %}{% for post in projects %}{% if post.generated_from_github %}
+<section class="intro"><p class="eyebrow">SOFTWARE / THINGS I'M MAKING</p><h1>A place for<br>the things I build<span class="accent">.</span></h1><p>A selection of the software projects I share publicly.</p></section>
+<section aria-label="Projects"><div class="collection-heading"><h2>Projects</h2></div>
+<div id="project-grid" class="project-grid">{% assign projects = site.posts | sort: 'date' | reverse %}{% for post in projects %}{% assign repo_name = post.repository | downcase %}{% if post.generated_from_github and site.data.project_selection.include contains repo_name %}
 <a class="project-card" data-repository="{{ post.repository | escape }}" href="{{ post.url | relative_url }}"><div class="card-art"><span class="card-monogram" aria-hidden="true">{{ post.title | slice: 0, 2 | upcase }}</span></div><div class="card-copy"><time class="project-date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %Y' }}</time><h3>{{ post.title }} <span aria-hidden="true">↗</span></h3>{% if post.project_description != '' %}<p>{{ post.project_description }}</p>{% endif %}</div></a>
-{% endif %}{% endfor %}</div><p id="filter-empty" class="muted" hidden>No projects in this view yet.</p></section>
+{% endif %}{% endfor %}</div></section>

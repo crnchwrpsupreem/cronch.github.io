@@ -19,16 +19,24 @@ class GeneratorTests(unittest.TestCase):
     def test_private_foreign_archived_forks_and_exclusions_never_publish(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            (root/'project-selection.json').write_text(json.dumps({'exclude': ['excluded']}))
             rows = [repo(), repo('maker.github.io'), repo('excluded')]
             for field, val in [('private', True), ('archived', True), ('fork', True), ('is_template', True), ('owner', {'login':'someone-else'})]:
                 row = repo(field); row[field] = val; rows.append(row)
+            (root/'project-selection.json').write_text(json.dumps({'include': [r['name'] for r in rows], 'exclude': ['excluded']}))
+            rows.append(repo('unknown-future-project'))
             self.assertEqual(sync.generate(rows, 'maker', root), 1)
             self.assertEqual(len(list((root/'_posts').glob('*.md'))), 1)
+
+    def test_missing_selection_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.assertEqual(sync.generate([repo()], 'maker', root), 0)
+            self.assertEqual(json.loads((root/'_data/project_selection.json').read_text()), {'include': []})
 
     def test_stale_generated_pages_removed_and_authored_pages_preserved(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
+            (root/'project-selection.json').write_text(json.dumps({'include': ['BOARD']}))
             sync.generate([repo()], 'maker', root)
             manual = root/'_posts/2025-01-02-notes.md'
             manual.write_text('---\ntitle: Notes\n---\nMy notes')
@@ -38,6 +46,7 @@ class GeneratorTests(unittest.TestCase):
     def test_metadata_is_text_and_manual_collision_fails_before_writes(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
+            (root/'project-selection.json').write_text(json.dumps({'include': ['board']}))
             row = repo(); row['description'] = '<script>bad()</script>{{site.secret}}'
             sync.generate([row], 'maker', root)
             page = next((root/'_posts').glob('*.md'))

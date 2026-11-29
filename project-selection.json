@@ -1,6 +1,5 @@
 {
-  "exclude": [
-    "ServoShield",
-    "Octopi_Relay_shield"
+  "include": [
+    "nihongo-sensei"
   ]
 }
